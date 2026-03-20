@@ -1,10 +1,13 @@
-# models.py
+# models.py  (updated — weather fields now auto-fetched, farmer inputs minimized)
 # ─────────────────────────────────────────────────────────────────────────────
-# Pydantic models define the shape of data going IN and OUT of every endpoint.
-# FastAPI uses these automatically for:
-#   • Request body validation
-#   • Auto-generated OpenAPI docs (Swagger UI)
-#   • Response serialisation
+# The farmer now only needs to provide 4 things:
+#   1. crop name
+#   2. crop growth stage
+#   3. last_week_irrigation_mm  (only they know this)
+#   4. last_irrigated_day       (only they know this)
+#   5. district (optional, defaults to Ludhiana)
+#
+# Everything weather-related is fetched automatically from Open-Meteo.
 # ─────────────────────────────────────────────────────────────────────────────
 
 from pydantic import BaseModel, Field
@@ -15,13 +18,14 @@ from typing import List, Optional
 
 class IrrigationRequest(BaseModel):
     """
-    Sent by the client when asking for a single-day irrigation recommendation
-    or a full 7-day schedule.
+    Simplified farmer input — only what the farmer actually knows.
+    All weather data (rain forecast, soil moisture, last week rain)
+    is fetched automatically from Open-Meteo for the given Punjab district.
     """
-    # Crop info
+    # What crop & where
     crop: str = Field(
         ...,
-        description="Crop name. Must be one of the supported crops.",
+        description="Crop name.",
         examples=["Rice"]
     )
     stage: str = Field(
@@ -29,37 +33,29 @@ class IrrigationRequest(BaseModel):
         description="Growth stage of the crop.",
         examples=["Vegetative"]
     )
-
-    # Current soil condition (0–100%)
-    current_soil_moisture: float = Field(
-        ...,
-        ge=0, le=100,
-        description="Current soil moisture as a percentage (0–100)."
+    district: str = Field(
+        default="Ludhiana",
+        description=(
+            "Punjab district name. Determines the weather station coordinates. "
+            "Defaults to Ludhiana (central Punjab). "
+            "Supported: Amritsar, Ludhiana, Jalandhar, Patiala, Bathinda, "
+            "Mohali, Gurdaspur, Hoshiarpur, Firozpur, Faridkot, Moga, "
+            "Sangrur, Barnala, Mansa, Fatehgarh Sahib, Rupnagar, Nawanshahr, "
+            "Tarn Taran, Kapurthala, Pathankot, Fazilka, Muktsar."
+        ),
+        examples=["Amritsar"]
     )
 
-    # 7-day rain forecast (one value per day, mm expected)
-    rain_forecast_mm: List[float] = Field(
-        ...,
-        min_length=7,
-        max_length=7,
-        description="Expected rainfall in mm for the next 7 days. Provide exactly 7 values."
-    )
-
-    # Past-week data (for soil carryover & memory)
+    # Only the farmer knows these — cannot be fetched from any API
     last_week_irrigation_mm: float = Field(
         default=0.0,
         ge=0,
-        description="Total irrigation applied last week in mm."
-    )
-    last_week_rain_mm: float = Field(
-        default=0.0,
-        ge=0,
-        description="Total rainfall received last week in mm."
+        description="Total irrigation you applied last week (in mm). Only you know this."
     )
     last_irrigated_day: int = Field(
         default=0,
-        ge=0, le=7,
-        description="How many days ago was the last irrigation (0 = today, 7 = 7 days ago)."
+        ge=0, le=14,
+        description="How many days ago you last irrigated (0 = today, 7 = a week ago)."
     )
 
     class Config:
@@ -67,10 +63,8 @@ class IrrigationRequest(BaseModel):
             "example": {
                 "crop": "Rice",
                 "stage": "Vegetative",
-                "current_soil_moisture": 35,
-                "rain_forecast_mm": [0, 0, 11, 11, 11, 11, 0],
+                "district": "Amritsar",
                 "last_week_irrigation_mm": 40,
-                "last_week_rain_mm": 10,
                 "last_irrigated_day": 3
             }
         }
@@ -78,58 +72,67 @@ class IrrigationRequest(BaseModel):
 
 # ─── Response Models ──────────────────────────────────────────────────────────
 
+class WeatherSnapshot(BaseModel):
+    """Auto-fetched weather data included in every response for transparency."""
+    district: str
+    coordinates: List[float]            = Field(description="[latitude, longitude]")
+    soil_moisture_pct: float            = Field(description="Current soil moisture from Open-Meteo (%).")
+    last_week_rain_mm: float            = Field(description="Total rainfall last 7 days (mm).")
+    last_week_evap_mm: float            = Field(description="Total evapotranspiration last 7 days (mm).")
+    rain_forecast_7day_mm: List[float]  = Field(description="Next 7 days rainfall forecast (mm/day).")
+    rain_forecast_14day_mm: List[float] = Field(description="Next 14 days rainfall forecast (mm/day).")
+
+
 class IrrigationRecommendation(BaseModel):
-    """
-    Response for the /recommend endpoint — today's single-day recommendation.
-    """
+    """Response for POST /recommend — today's single-day recommendation."""
     crop: str
     stage: str
+    district: str
+
+    # Auto-fetched weather (shown for transparency)
+    weather: WeatherSnapshot
 
     # Calculated water needs
-    weekly_etc_mm: float           = Field(description="Total weekly ETc-based water need (mm).")
-    rain_cluster_detected: bool    = Field(description="True if a rain cluster was found in the forecast.")
-    total_rain_this_week_mm: float = Field(description="Total expected rainfall this week (mm).")
-    rain_replaces_mm: float        = Field(description="How much of the crop need rain covers (mm).")
+    weekly_etc_mm: float           = Field(description="Weekly ETc-based water need (mm).")
+    rain_cluster_detected: bool    = Field(description="True if a rain cluster was found in 14-day forecast.")
+    total_rain_7day_mm: float      = Field(description="Total expected rainfall in next 7 days (mm).")
+    rain_replaces_mm: float        = Field(description="How much rain covers the crop need (mm).")
     adjusted_need_mm: float        = Field(description="Remaining irrigation need after rain (mm).")
 
-    # Soil carryover
+    # Soil
     estimated_soil_moisture: float = Field(description="Estimated soil moisture after carryover model (%).")
-    emergency_irrigation: bool     = Field(description="True if soil is below critical threshold — irrigate immediately.")
+    emergency_irrigation: bool     = Field(description="True if soil is critically low — irrigate immediately.")
 
-    # Today's recommendation
+    # Today
     irrigate_today: bool           = Field(description="Should you irrigate today?")
-    irrigation_amount_mm: float    = Field(description="Recommended irrigation amount for today (mm).")
+    irrigation_amount_mm: float    = Field(description="Recommended irrigation for today (mm).")
     reason: str                    = Field(description="Plain-English explanation of the recommendation.")
 
 
 class DayPlan(BaseModel):
-    """One day in the 7-day irrigation schedule."""
-    day: int                    = Field(description="Day number (1 = today, 7 = last day of week).")
+    """One day in the irrigation schedule."""
+    day: int                    = Field(description="Day number (1 = today).")
+    date: str                   = Field(description="Calendar date (YYYY-MM-DD).")
     irrigate: bool              = Field(description="Whether to irrigate on this day.")
-    amount_mm: float            = Field(description="Irrigation amount for this day (mm). 0 if no irrigation.")
+    amount_mm: float            = Field(description="Irrigation amount (mm). 0 if no irrigation.")
     rain_expected_mm: float     = Field(description="Expected rainfall on this day (mm).")
     reason: str                 = Field(description="Why irrigation is or isn't recommended.")
 
 
 class WeeklySchedule(BaseModel):
-    """Response for the /schedule endpoint — full 7-day plan."""
+    """Response for POST /schedule — full 14-day plan."""
     crop: str
     stage: str
+    district: str
+    weather: WeatherSnapshot
     weekly_etc_mm: float
-    total_rain_mm: float
+    total_rain_14day_mm: float
     rain_cluster_detected: bool
     emergency_irrigation: bool
     total_irrigation_planned_mm: float
     schedule: List[DayPlan]
 
 
-class CropInfo(BaseModel):
-    """One entry in the /crops response."""
-    crop: str
-    stages: dict               = Field(description="Stage name → ETc (mm/day).")
-
-
 class HealthResponse(BaseModel):
-    """Response for the /health endpoint."""
     status: str
     message: str

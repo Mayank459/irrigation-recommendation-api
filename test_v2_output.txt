@@ -1,0 +1,48 @@
+﻿
+=================================================================
+  TEST 1: GET /health
+=================================================================
+{
+  "status": "ok",
+  "message": "KhetBuddy API v2 is running. ML model: loaded"
+}
+PASS
+
+=================================================================
+  TEST 2: GET /districts  (Punjab district list)
+=================================================================
+  Total districts: 22
+  Default: Ludhiana
+  Sample - Amritsar: {'latitude': 31.634, 'longitude': 74.872}
+PASS
+
+=================================================================
+  TEST 3: POST /recommend  (auto weather fetch for Amritsar)
+=================================================================
+  District        : Amritsar
+  Coordinates     : [31.634, 74.872]
+  Soil Moisture   : 58.81%  (auto-fetched)
+  Last Week Rain  : 22.6mm  (auto-fetched)
+  7-day forecast  : [7.2, 0.0, 0.0, 0.2, 0.0, 0.0, 0.0]  (auto-fetched)
+  Cluster Detected: False
+  Emergency       : False
+  Irrigate Today  : True
+  Amount          : 5.94 mm
+  Reason          : Crop needs 41.6mm more this week (after rain covers 7.4mm). Applying 5.94mm today.
+PASS  (weather auto-fetched successfully)
+
+=================================================================
+  TEST 4: POST /schedule  (14-day plan for Ludhiana)
+=================================================================
+FAIL: Expecting value: line 1 column 1 (char 0)
+
+=================================================================
+  TEST 5: POST /recommend  (invalid district 'Delhi' -> expect 400)
+=================================================================
+  HTTP 400 received
+  detail: Unknown Punjab district 'Delhi'. Supported: ['Amritsar', 'Ludhiana', 'Jalandhar', 'Patiala', 'Bathin
+PASS
+
+=================================================================
+  RESULTS:  4 passed  |  1 failed  |  5 total
+=================================================================
