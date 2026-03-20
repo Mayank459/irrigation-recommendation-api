@@ -1,161 +1,97 @@
 # 🌿 KhetBuddy Smart Irrigation API
 
-An AI-powered irrigation recommendation system for Indian farmers.
-Combines **FAO-56 ETc-based rules** with a **trained RandomForest ML model**
-to give smart, context-aware irrigation advice.
+An AI-powered irrigation recommendation system mapped for Indian farmers (focusing on Punjab).
+Combines **FAO-56 ETc-based rules**, **Open-Meteo auto weather fetching**, and a **trained RandomForest ML model** to give smart, context-aware 14-day irrigation advice.
 
 ---
 
-## Features
+## 🚀 Key Features
 
 | Feature | Description |
 |---|---|
-| 📊 ETc-based water need | Per-crop, per-stage daily water requirement |
-| 🌱 Soil moisture carryover | Moisture from last week is carried forward |
-| 🌧 Rain cluster detection | 3+ consecutive days >8mm treated as a cluster |
-| 💧 Rain replacement | Rainfall counts toward weekly crop water need |
-| ⏰ Post-rain delay | 2-day delay after cluster to prevent waterlogging |
-| ⚠️ Emergency irrigation | Auto-trigger if soil falls below critical level |
-| 📅 7-day scheduler | Full weekly plan with per-day reasoning |
-| 🤖 ML model | RandomForest trained on crop/weather/soil data |
+| ☁️ Auto Weather Fetch | Automatically securely pulls 14-day rainfall forecasts, historic rain, and soil moisture from Open-Meteo based on the farmer's district. |
+| 📊 ETc-based water need | Per-crop, per-stage daily water requirement mapped to FAO standards |
+| 🌱 Soil moisture carryover | Moisture levels carried forward and dynamically tracked |
+| 🌧 Rain cluster detection | 3+ consecutive days >8mm detected and treated as a cluster to adjust irrigation |
+| 💧 Rain replacement | Expected rainfall correctly offsets the weekly crop water need |
+| ⏰ Post-rain delay | Built-in delay after rain clusters to allow aeration and prevent waterlogging |
+| ⚠️ Emergency irrigation | Instantly triggers if current soil moisture dips below critical levels |
+| 📅 14-day scheduler | Generates a full two-week scheduling layout allowing farmers to plan ahead effectively |
+| 🤖 Integrated ML model | Base daily needs are intelligently scaled by a customized RandomForest regressor |
 
 ---
 
-## Project Structure
+## 📂 Project Structure
 
 ```
 khetBuddy irrigation api/
 ├── main.py                  ← FastAPI app (entry point)
-├── models.py                ← Request/Response Pydantic schemas
-├── config.py                ← All constants (ETc, thresholds, etc.)
+├── models.py                ← Request/Response Pydantic schemas (simplified inputs)
+├── config.py                ← Constants (ETc, thresholds, Punjab districts)
 ├── requirements.txt         ← Python dependencies
-├── render.yaml              ← Render.com auto-deploy config
-├── Procfile                 ← Fallback start command
 ├── train_model.ipynb        ← Notebook: train & save the ML model
-├── ml_model/                ← Auto-created by notebook
+├── run_tests_v2.py          ← Local integrated test cases script
+├── ml_model/                ← Auto-created by the notebook
 │   ├── irrigation_model.pkl
 │   └── encoders.pkl
 └── utils/
-    ├── soil_model.py        ← Soil moisture carryover formula
-    ├── rain_cluster.py      ← Rain cluster detection & replacement
-    ├── irrigation_engine.py ← Core single-day recommendation logic
-    ├── scheduler.py         ← 7-day schedule builder
-    └── ml_predictor.py      ← Load and use the trained model
+    ├── weather_service.py   ← Open-Meteo live integration
+    ├── soil_model.py        ← Soil moisture carryover formula & emergency trigger
+    ├── rain_cluster.py      ← Rain cluster detection & replacement calculations
+    ├── irrigation_engine.py ← Single-day core water need logic
+    ├── scheduler.py         ← Deep 14-day layout schedule builder
+    └── ml_predictor.py      ← Model loader mapping live conditions
 ```
 
 ---
 
-## API Endpoints
+## 🛣️ API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/health` | Check if API is running |
-| GET | `/crops` | List supported crops, stages & ETc values |
-| POST | `/recommend` | Get today's irrigation recommendation |
-| POST | `/schedule` | Get full 7-day irrigation schedule |
+| GET | `/health` | Check API system health |
+| GET | `/crops` | List all supported crop profiles and ETc constants |
+| GET | `/districts` | List all supported Punjab district configurations for weather mapping |
+| POST | `/recommend` | Calculate today's immediate irrigation recommendation and auto-fetch related weather |
+| POST | `/schedule` | Generate a comprehensive step-by-step 14-day irrigation plan |
 
-Interactive docs: [`http://localhost:8000/docs`](http://localhost:8000/docs)
+Interactive API documentation available locally at: [`http://localhost:8000/docs`](http://localhost:8000/docs)
 
 ---
 
-## Running Locally
+## 🛠️ Running Locally
 
 ### Step 1 — Install dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 2 — Train the ML model (Jupyter)
-```bash
-jupyter notebook train_model.ipynb
-```
-Run all cells. This creates `ml_model/irrigation_model.pkl` and `ml_model/encoders.pkl`.
-
-> ⚠️ **The API works WITHOUT the model** (falls back to rule-based ETc logic).
-> Run the notebook only when you want ML-enhanced predictions.
-
-### Step 3 — Start the API
+### Step 2 — Start the API
 ```bash
 uvicorn main:app --reload --port 8000
 ```
+> ⚠️ **The API detects the ML model automatically.** If model files (`irrigation_model.pkl` and `encoders.pkl`) are missing in `ml_model/`, it falls back cleanly to robust rule-based logic.
 
-### Step 4 — Test it
-Open: [http://localhost:8000/docs](http://localhost:8000/docs)
-
----
-
-## Deploying to Render (Free Hosting)
-
-### Step 1 — Add a `.keepfile` to ml_model/ (so Git tracks the folder)
+### Step 3 — Optional: Train the ML model
+To re-generate or modify the predictions, execute the provided pipeline:
 ```bash
-echo "" > ml_model/.gitkeep
+python train_model_script.py
 ```
-
-### Step 2 — Push code to GitHub
-```bash
-git init
-git add .
-git commit -m "Initial KhetBuddy API"
-git remote add origin https://github.com/YOUR_USERNAME/khetbuddy-api.git
-git push -u origin main
-```
-
-> 💡 Make sure `ml_model/irrigation_model.pkl` and `ml_model/encoders.pkl` are
-> also committed (do **NOT** add `ml_model/` to `.gitignore`) so they deploy with
-> the app. OR, see **Option B** below to train directly on Render.
-
-### Step 3 — Connect to Render
-1. Go to [render.com](https://render.com) and sign in
-2. Click **New → Web Service**
-3. Connect your GitHub repository
-4. Render auto-detects `render.yaml` — just click **Create Web Service**
-
-Render will:
-- Install dependencies from `requirements.txt`
-- Start the server with `uvicorn main:app --host 0.0.0.0 --port $PORT`
-
-Your live URL will be: `https://khetbuddy-irrigation-api.onrender.com`
-
-### Step 4 — Verify deployment
-```
-GET https://khetbuddy-irrigation-api.onrender.com/health
-Expected: {"status": "ok", "message": "KhetBuddy API is running. ML model: ..."}
-```
+*(Or interact with the interactive `train_model.ipynb` via Jupyter)*
 
 ---
 
-### Option B — Train the model on Render (Build Command)
+## 📝 Sample Request
 
-If you don't want to commit `.pkl` files, change `render.yaml`:
+The system restricts manual fields down to exactly what the farmer knows—handling everything else intelligently!
 
-```yaml
-buildCommand: "pip install -r requirements.txt && python -c \"
-import subprocess; subprocess.run(['jupyter', 'nbconvert', '--to', 'script', 'train_model.ipynb']); subprocess.run(['python', 'train_model.py'])
-\""
-```
-
-Or simpler — create a `train_on_server.py` script:
-
-```python
-# train_on_server.py — run this as build command on Render
-exec(open('train_model.ipynb').read())  # Not recommended; use nbconvert instead
-```
-
-Recommended approach: **commit the `.pkl` files** (they are small, ~1MB).
-
----
-
-## Sample API Request
-
-### POST /recommend
+### `POST /recommend`
 ```json
 {
   "crop": "Rice",
   "stage": "Vegetative",
-  "current_soil_moisture": 35,
-  "rain_forecast_mm": [0, 0, 11, 11, 11, 11, 0],
+  "district": "Amritsar",
   "last_week_irrigation_mm": 40,
-  "last_week_rain_mm": 10,
   "last_irrigated_day": 3
 }
 ```
@@ -165,27 +101,36 @@ Recommended approach: **commit the `.pkl` files** (they are small, ~1MB).
 {
   "crop": "Rice",
   "stage": "Vegetative",
-  "weekly_etc_mm": 49.0,
-  "rain_cluster_detected": true,
-  "total_rain_this_week_mm": 44.0,
-  "rain_replaces_mm": 44.0,
-  "adjusted_need_mm": 5.0,
-  "estimated_soil_moisture": 72.3,
+  "district": "Amritsar",
+  "weather": {
+    "district": "Amritsar",
+    "coordinates": [31.634, 74.872],
+    "soil_moisture_pct": 58.81,
+    "last_week_rain_mm": 22.6,
+    "last_week_evap_mm": 20.8,
+    "rain_forecast_7day_mm": [7.2, 0.0, 0.0, 0.2, 0.0, 0.0, 0.0],
+    "rain_forecast_14day_mm": [7.2, 0.0, 0.0, 0.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  },
+  "weekly_etc_mm": 41.6,
+  "rain_cluster_detected": false,
+  "total_rain_7day_mm": 7.4,
+  "rain_replaces_mm": 7.4,
+  "adjusted_need_mm": 34.2,
+  "estimated_soil_moisture": 68.3,
   "emergency_irrigation": false,
   "irrigate_today": true,
-  "irrigation_amount_mm": 0.71,
-  "reason": "✅ Crop needs 5.0mm more water this week (after rain replaces 44.0mm). Applying 0.71mm today."
+  "irrigation_amount_mm": 5.94,
+  "reason": "Crop needs 34.2mm more this week (after rain covers 7.4mm). Applying 5.94mm today."
 }
 ```
 
 ---
 
-## Supported Crops
+## 📋 Supported Output Profiles
 
-| Crop | Stages |
-|---|---|
-| Rice | Seedling, Vegetative, Flowering, Ripening |
-| Wheat | Seedling, Vegetative, Flowering, Ripening |
-| Maize | Seedling, Vegetative, Flowering, Ripening |
-| Sugarcane | Seedling, Vegetative, Flowering, Ripening |
-| Cotton | Seedling, Vegetative, Flowering, Ripening |
+**Crops mapped:**
+- Rice, Wheat, Maize, Sugarcane, Cotton
+*(Stages tracked: Seedling, Vegetative, Flowering, Ripening)*
+
+**Punjab Districts Mapped:**
+- Amritsar, Ludhiana, Jalandhar, Patiala, Bathinda, Mohali, Gurdaspur, Hoshiarpur, Firozpur, Faridkot, Moga, Sangrur, Barnala, Mansa, Fatehgarh Sahib, Rupnagar, Nawanshahr, Tarn Taran, Kapurthala, Pathankot, Fazilka, Muktsar
