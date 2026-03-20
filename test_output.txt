@@ -1,0 +1,80 @@
+﻿
+==============================================================
+  TEST 1: GET /health
+==============================================================
+{
+  "status": "ok",
+  "message": "KhetBuddy API is running. ML model: loaded \u2705"
+}
+RESULT: PASS Γ£à
+
+==============================================================
+  TEST 2: GET /crops
+==============================================================
+  Rice        : ['Seedling', 'Vegetative', 'Flowering', 'Ripening']
+  Wheat       : ['Seedling', 'Vegetative', 'Flowering', 'Ripening']
+  Maize       : ['Seedling', 'Vegetative', 'Flowering', 'Ripening']
+  Sugarcane   : ['Seedling', 'Vegetative', 'Flowering', 'Ripening']
+  Cotton      : ['Seedling', 'Vegetative', 'Flowering', 'Ripening']
+RESULT: PASS Γ£à
+
+==============================================================
+  TEST 3: POST /recommend  (Rice, Vegetative ΓÇö rain cluster)
+==============================================================
+{
+  "crop": "Rice",
+  "stage": "Vegetative",
+  "weekly_etc_mm": 49.0,
+  "rain_cluster_detected": true,
+  "total_rain_this_week_mm": 44.0,
+  "rain_replaces_mm": 44.0,
+  "adjusted_need_mm": 5.0,
+  "estimated_soil_moisture": 44.67,
+  "emergency_irrigation": false,
+  "irrigate_today": true,
+  "irrigation_amount_mm": 0.71,
+  "reason": "\u2705 Crop needs 5.0mm more water this week (after rain replaces 44.0mm). Applying 0.71mm today."
+}
+RESULT: PASS Γ£à  (rain_cluster_detected=True)
+
+==============================================================
+  TEST 4: POST /schedule  (7-day plan)
+==============================================================
+  Crop          : Rice  |  Stage: Vegetative
+  Weekly ETc    : 49.0 mm
+  Total Rain    : 44.0 mm
+  Cluster Found : True
+  Emergency     : False
+  Total Planned : 2.5 mm
+
+  Day   Action      Amt(mm)   Rain(mm)  Reason
+  ----- ---------- --------  ---------  -----------------------------------
+  1     IRRIGATE       2.50        0.0  ≡ƒÆº Irrigating 2.5mm to meet weekly crop need.
+  2     skip           0.00        0.0  ΓÅ│ Too soon since last irrigation. Maintaining minimum 1-day gap.
+  3     skip           0.00       11.0  ≡ƒîº Rain cluster active (11.0mm expected). Rainfall replaces irrigation.
+  4     skip           0.00       11.0  ≡ƒîº Rain cluster active (11.0mm expected). Rainfall replaces irrigation.
+  5     skip           0.00       11.0  ≡ƒîº Rain cluster active (11.0mm expected). Rainfall replaces irrigation.
+  6     skip           0.00       11.0  ≡ƒîº Rain cluster active (11.0mm expected). Rainfall replaces irrigation.
+  7     skip           0.00        0.0  ≡ƒî▒ Post-rain recovery. Allowing soil to aerate before next irrigation.
+
+RESULT: PASS Γ£à
+
+==============================================================
+  TEST 5: POST /recommend  (Wheat, soil=15% ΓÇö EMERGENCY)
+==============================================================
+  emergency_irrigation : True
+  irrigate_today       : True
+  irrigation_amount_mm : 6.0 mm
+  reason               : ΓÜá∩╕Å Emergency: Soil moisture (11.5%) is below the critical threshold. Irrigate immediately.
+RESULT: PASS Γ£à  (emergency triggered correctly)
+
+==============================================================
+  TEST 6: POST /recommend  (invalid crop 'Banana' ΓåÆ expect HTTP 400)
+==============================================================
+  HTTP 400 received Γ£à
+  detail: Unsupported crop 'Banana'. Supported: ['Rice', 'Wheat', 'Maize', 'Sugarcane', 'Cotton']
+RESULT: PASS Γ£à
+
+==============================================================
+  RESULTS:  6 passed  |  0 failed  |  6 total
+==============================================================
