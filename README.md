@@ -81,11 +81,56 @@ python train_model_script.py
 
 ---
 
-## 📝 Sample Request
+## 📝 API Endpoint Examples
 
-The system restricts manual fields down to exactly what the farmer knows—handling everything else intelligently!
+### 1. `GET /health`
+Returns API health status and whether the ML model is loaded.
+```json
+{
+  "status": "ok",
+  "message": "KhetBuddy API v2 is running. ML model: loaded"
+}
+```
 
-### `POST /recommend`
+### 2. `GET /crops`
+Returns all supported crops, their growth stages, and daily ETc values.
+```json
+{
+  "supported_crops": [
+    {
+      "crop": "Rice",
+      "stages": {
+        "Seedling": "5.0 mm/day",
+        "Vegetative": "7.0 mm/day",
+        "Flowering": "8.0 mm/day",
+        "Ripening": "4.0 mm/day"
+      }
+    },
+    ...
+  ]
+}
+```
+
+### 3. `GET /districts`
+Returns a list of supported Punjab districts and their coordinates.
+```json
+{
+  "total": 22,
+  "default": "Ludhiana",
+  "districts": {
+    "Amritsar": {
+      "latitude": 31.634,
+      "longitude": 74.872
+    },
+    ...
+  }
+}
+```
+
+### 4. `POST /recommend`
+Provides today's irrigation recommendation based on the current date, location, and conditions.
+
+**Request Payload:**
 ```json
 {
   "crop": "Rice",
@@ -96,7 +141,7 @@ The system restricts manual fields down to exactly what the farmer knows—handl
 }
 ```
 
-### Response
+**Response:**
 ```json
 {
   "crop": "Rice",
@@ -105,22 +150,61 @@ The system restricts manual fields down to exactly what the farmer knows—handl
   "weather": {
     "district": "Amritsar",
     "coordinates": [31.634, 74.872],
-    "soil_moisture_pct": 58.81,
-    "last_week_rain_mm": 22.6,
-    "last_week_evap_mm": 20.8,
-    "rain_forecast_7day_mm": [7.2, 0.0, 0.0, 0.2, 0.0, 0.0, 0.0],
-    "rain_forecast_14day_mm": [7.2, 0.0, 0.0, 0.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    "soil_moisture_pct": 39.56,
+    "last_week_rain_mm": 4.7,
+    "last_week_evap_mm": 27.16,
+    "rain_forecast_7day_mm": [0.0, 0.0, 0.4, 13.9, 0.6, 0.3, 0.6],
+    "rain_forecast_14day_mm": [0.0, 0.0, 0.4, 13.9, 0.6, 0.3, 0.6, 4.5, 0.0, 0.9, 4.8, 11.4, 8.4, 0.0]
   },
-  "weekly_etc_mm": 41.6,
+  "weekly_etc_mm": 18.17,
   "rain_cluster_detected": false,
-  "total_rain_7day_mm": 7.4,
-  "rain_replaces_mm": 7.4,
-  "adjusted_need_mm": 34.2,
-  "estimated_soil_moisture": 68.3,
+  "total_rain_7day_mm": 15.8,
+  "rain_replaces_mm": 15.8,
+  "adjusted_need_mm": 2.37,
+  "estimated_soil_moisture": 47.46,
   "emergency_irrigation": false,
   "irrigate_today": true,
-  "irrigation_amount_mm": 5.94,
-  "reason": "Crop needs 34.2mm more this week (after rain covers 7.4mm). Applying 5.94mm today."
+  "irrigation_amount_mm": 0.34,
+  "reason": "Crop needs 2.4mm more this week (after rain covers 15.8mm). Applying 0.34mm today."
+}
+```
+
+### 5. `POST /schedule`
+Generates a full 14-day scheduling layout.
+
+**Request Payload:** *(same as above)*
+
+**Response:**
+```json
+{
+  "crop": "Rice",
+  "stage": "Vegetative",
+  "district": "Amritsar",
+  "weather": { ... },
+  "weekly_etc_mm": 18.17,
+  "total_rain_14day_mm": 45.8,
+  "rain_cluster_detected": false,
+  "emergency_irrigation": false,
+  "total_irrigation_planned_mm": 0.0,
+  "schedule": [
+    {
+      "day": 1,
+      "date": "2026-03-27",
+      "irrigate": false,
+      "amount_mm": 0.0,
+      "rain_expected_mm": 0.0,
+      "reason": "2-week water need already satisfied by rain + scheduled irrigations."
+    },
+    {
+      "day": 4,
+...
+      "irrigate": false,
+      "amount_mm": 0.0,
+      "rain_expected_mm": 13.9,
+      "reason": "Rain expected (13.9mm). Skipping to avoid overwatering."
+    },
+    ... (Up to 14 days)
+  ]
 }
 ```
 
