@@ -1,0 +1,23 @@
+district,latitude,longitude,weather_source
+Amritsar,31.634,74.872,Open-Meteo API
+Ludhiana,30.901,75.857,Open-Meteo API
+Jalandhar,31.327,75.576,Open-Meteo API
+Patiala,30.339,76.386,Open-Meteo API
+Bathinda,30.21,74.945,Open-Meteo API
+Mohali,30.705,76.729,Open-Meteo API
+Gurdaspur,32.039,75.406,Open-Meteo API
+Hoshiarpur,31.534,75.912,Open-Meteo API
+Firozpur,30.924,74.613,Open-Meteo API
+Faridkot,30.673,74.756,Open-Meteo API
+Moga,30.817,75.171,Open-Meteo API
+Sangrur,30.245,75.844,Open-Meteo API
+Barnala,30.378,75.546,Open-Meteo API
+Mansa,29.988,75.395,Open-Meteo API
+Fatehgarh Sahib,30.648,76.389,Open-Meteo API
+Rupnagar,30.969,76.524,Open-Meteo API
+Nawanshahr,31.124,76.116,Open-Meteo API
+Tarn Taran,31.451,74.928,Open-Meteo API
+Kapurthala,31.381,75.381,Open-Meteo API
+Pathankot,32.274,75.652,Open-Meteo API
+Fazilka,30.4,74.03,Open-Meteo API
+Muktsar,30.473,74.516,Open-Meteo API

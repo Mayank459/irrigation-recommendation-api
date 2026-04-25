@@ -1,0 +1,6 @@
+crop,root_depth_mm,critical_moisture_threshold_pct,daily_evaporation_mm,note
+Rice,300,40,3.0,Emergency irrigation triggered when soil moisture < threshold. Evaporation = 3 mm/day (≈21 mm/week) applied in carryover model.
+Wheat,600,30,3.0,Emergency irrigation triggered when soil moisture < threshold. Evaporation = 3 mm/day (≈21 mm/week) applied in carryover model.
+Maize,700,30,3.0,Emergency irrigation triggered when soil moisture < threshold. Evaporation = 3 mm/day (≈21 mm/week) applied in carryover model.
+Sugarcane,500,35,3.0,Emergency irrigation triggered when soil moisture < threshold. Evaporation = 3 mm/day (≈21 mm/week) applied in carryover model.
+Cotton,800,25,3.0,Emergency irrigation triggered when soil moisture < threshold. Evaporation = 3 mm/day (≈21 mm/week) applied in carryover model.

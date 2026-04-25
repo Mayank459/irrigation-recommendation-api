@@ -9,8 +9,16 @@
 # Then open: http://localhost:8000/docs
 # ─────────────────────────────────────────────────────────────────────────────
 
+# Load .env (sets IRRIGATION_MODEL_BACKEND and other config)
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass  # python-dotenv optional — set env vars manually if not installed
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+
 
 from models import (
     IrrigationRequest,
@@ -28,7 +36,7 @@ from utils.weather_service import (
     PUNJAB_DISTRICTS,
     DEFAULT_DISTRICT,
 )
-from utils.ml_predictor import is_model_loaded
+from utils.ml_predictor import is_model_loaded, active_backend
 
 
 # ── App Setup ─────────────────────────────────────────────────────────────────
@@ -113,12 +121,15 @@ def build_weather_snapshot(weather: dict) -> WeatherSnapshot:
 )
 def health_check():
     """
-    Returns API health status and whether the ML model is loaded.
+    Returns API health status, active ML backend, and whether the model is loaded.
+    Set env var IRRIGATION_MODEL_BACKEND=dl to switch to the PyTorch MLP.
     """
-    ml_status = "loaded" if is_model_loaded() else "not loaded (run train_model.ipynb)"
+    loaded  = is_model_loaded()
+    backend = active_backend()
+    status  = "loaded" if loaded else "not loaded"
     return {
-        "status": "ok",
-        "message": f"KhetBuddy API v2 is running. ML model: {ml_status}",
+        "status":  "ok",
+        "message": f"KhetBuddy API v2 is running. ML backend: {backend} ({status})",
     }
 
 

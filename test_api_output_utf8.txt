@@ -1,0 +1,428 @@
+﻿python : C:\Users\HP\AppData\Roaming\Python\Python312\site-
+packages\sklearn\base.py:376: InconsistentVersionWarning: 
+Trying to unpickle estimator DecisionTreeRegressor from 
+version 1.8.0 when using version 1.4.1.post1. This might 
+lead to breaking code or invalid results. Use at your own 
+risk. For more info please refer to:
+At line:1 char:1
++ python test_endpoints.py > test_api_output.txt 2>&1
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users    
+\HP\App...lease refer to::String) [], RemoteExcep    tion
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+https://scikit-learn.org/stable/model_persistence.html#secu
+rity-maintainability-limitations
+  warnings.warn(
+C:\Users\HP\AppData\Roaming\Python\Python312\site-packages\
+sklearn\base.py:376: InconsistentVersionWarning: Trying to 
+unpickle estimator RandomForestRegressor from version 
+1.8.0 when using version 1.4.1.post1. This might lead to 
+breaking code or invalid results. Use at your own risk. 
+For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#secu
+rity-maintainability-limitations
+  warnings.warn(
+C:\Users\HP\AppData\Roaming\Python\Python312\site-packages\
+sklearn\base.py:376: InconsistentVersionWarning: Trying to 
+unpickle estimator LabelEncoder from version 1.8.0 when 
+using version 1.4.1.post1. This might lead to breaking 
+code or invalid results. Use at your own risk. For more 
+info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#secu
+rity-maintainability-limitations
+  warnings.warn(
+C:\Users\HP\AppData\Roaming\Python\Python312\site-packages\
+sklearn\base.py:493: UserWarning: X does not have valid 
+feature names, but RandomForestRegressor was fitted with 
+feature names
+  warnings.warn(
+C:\Users\HP\AppData\Roaming\Python\Python312\site-packages\
+sklearn\base.py:493: UserWarning: X does not have valid 
+feature names, but RandomForestRegressor was fitted with 
+feature names
+  warnings.warn(
+==== GET /health ====
+Status Code: 200
+Response: {
+  "status": "ok",
+  "message": "KhetBuddy API v2 is running. ML model: loaded"
+}
+
+==== GET /crops ====
+Status Code: 200
+Response: {
+  "supported_crops": [
+    {
+      "crop": "Rice",
+      "stages": {
+        "Seedling": "5.0 mm/day",
+        "Vegetative": "7.0 mm/day",
+        "Flowering": "8.0 mm/day",
+        "Ripening": "4.0 mm/day"
+      }
+    },
+    {
+      "crop": "Wheat",
+      "stages": {
+        "Seedling": "3.0 mm/day",
+        "Vegetative": "5.0 mm/day",
+        "Flowering": "6.0 mm/day",
+        "Ripening": "3.5 mm/day"
+      }
+    },
+    {
+      "crop": "Maize",
+      "stages": {
+        "Seedling": "3.5 mm/day",
+        "Vegetative": "6.0 mm/day",
+        "Flowering": "7.5 mm/day",
+        "Ripening": "4.0 mm/day"
+      }
+    },
+    {
+      "crop": "Sugarcane",
+      "stages": {
+        "Seedling": "4.0 mm/day",
+        "Vegetative": "8.0 mm/day",
+        "Flowering": "9.0 mm/day",
+        "Ripening": "5.0 mm/day"
+      }
+    },
+    {
+      "crop": "Cotton",
+      "stages": {
+        "Seedling": "3.0 mm/day",
+        "Vegetative": "6.5 mm/day",
+        "Flowering": "7.0 mm/day",
+        "Ripening": "4.5 mm/day"
+      }
+    }
+  ]
+}
+
+==== GET /districts ====
+Status Code: 200
+Response: {
+  "total": 22,
+  "default": "Ludhiana",
+  "districts": {
+    "Amritsar": {
+      "latitude": 31.634,
+      "longitude": 74.872
+    },
+    "Ludhiana": {
+      "latitude": 30.901,
+      "longitude": 75.857
+    },
+    "Jalandhar": {
+      "latitude": 31.327,
+      "longitude": 75.576
+    },
+    "Patiala": {
+      "latitude": 30.339,
+      "longitude": 76.386
+    },
+    "Bathinda": {
+      "latitude": 30.21,
+      "longitude": 74.945
+    },
+    "Mohali": {
+      "latitude": 30.705,
+      "longitude": 76.729
+    },
+    "Gurdaspur": {
+      "latitude": 32.039,
+      "longitude": 75.406
+    },
+    "Hoshiarpur": {
+      "latitude": 31.534,
+      "longitude": 75.912
+    },
+    "Firozpur": {
+      "latitude": 30.924,
+      "longitude": 74.613
+    },
+    "Faridkot": {
+      "latitude": 30.673,
+      "longitude": 74.756
+    },
+    "Moga": {
+      "latitude": 30.817,
+      "longitude": 75.171
+    },
+    "Sangrur": {
+      "latitude": 30.245,
+      "longitude": 75.844
+    },
+    "Barnala": {
+      "latitude": 30.378,
+      "longitude": 75.546
+    },
+    "Mansa": {
+      "latitude": 29.988,
+      "longitude": 75.395
+    },
+    "Fatehgarh Sahib": {
+      "latitude": 30.648,
+      "longitude": 76.389
+    },
+    "Rupnagar": {
+      "latitude": 30.969,
+      "longitude": 76.524
+    },
+    "Nawanshahr": {
+      "latitude": 31.124,
+      "longitude": 76.116
+    },
+    "Tarn Taran": {
+      "latitude": 31.451,
+      "longitude": 74.928
+    },
+    "Kapurthala": {
+      "latitude": 31.381,
+      "longitude": 75.381
+    },
+    "Pathankot": {
+      "latitude": 32.274,
+      "longitude": 75.652
+    },
+    "Fazilka": {
+      "latitude": 30.4,
+      "longitude": 74.03
+    },
+    "Muktsar": {
+      "latitude": 30.473,
+      "longitude": 74.516
+    }
+  }
+}
+
+==== POST /recommend ====
+Payload: {
+  "crop": "Rice",
+  "stage": "Vegetative",
+  "district": "Amritsar",
+  "last_week_irrigation_mm": 40,
+  "last_irrigated_day": 3
+}
+Status Code: 200
+Response: {
+  "crop": "Rice",
+  "stage": "Vegetative",
+  "district": "Amritsar",
+  "weather": {
+    "district": "Amritsar",
+    "coordinates": [
+      31.634,
+      74.872
+    ],
+    "soil_moisture_pct": 39.56,
+    "last_week_rain_mm": 4.7,
+    "last_week_evap_mm": 27.16,
+    "rain_forecast_7day_mm": [
+      0.0,
+      0.0,
+      0.4,
+      13.9,
+      0.6,
+      0.3,
+      0.6
+    ],
+    "rain_forecast_14day_mm": [
+      0.0,
+      0.0,
+      0.4,
+      13.9,
+      0.6,
+      0.3,
+      0.6,
+      4.5,
+      0.0,
+      0.9,
+      4.8,
+      11.4,
+      8.4,
+      0.0
+    ]
+  },
+  "weekly_etc_mm": 18.17,
+  "rain_cluster_detected": false,
+  "total_rain_7day_mm": 15.8,
+  "rain_replaces_mm": 15.8,
+  "adjusted_need_mm": 2.37,
+  "estimated_soil_moisture": 47.46,
+  "emergency_irrigation": false,
+  "irrigate_today": true,
+  "irrigation_amount_mm": 0.34,
+  "reason": "Crop needs 2.4mm more this week (after rain covers 15.8mm). Applying 0.34mm today."
+}
+
+==== POST /schedule ====
+Payload: {
+  "crop": "Rice",
+  "stage": "Vegetative",
+  "district": "Amritsar",
+  "last_week_irrigation_mm": 40,
+  "last_irrigated_day": 3
+}
+Status Code: 200
+Response: {
+  "crop": "Rice",
+  "stage": "Vegetative",
+  "district": "Amritsar",
+  "weather": {
+    "district": "Amritsar",
+    "coordinates": [
+      31.634,
+      74.872
+    ],
+    "soil_moisture_pct": 39.56,
+    "last_week_rain_mm": 4.7,
+    "last_week_evap_mm": 27.16,
+    "rain_forecast_7day_mm": [
+      0.0,
+      0.0,
+      0.4,
+      13.9,
+      0.6,
+      0.3,
+      0.6
+    ],
+    "rain_forecast_14day_mm": [
+      0.0,
+      0.0,
+      0.4,
+      13.9,
+      0.6,
+      0.3,
+      0.6,
+      4.5,
+      0.0,
+      0.9,
+      4.8,
+      11.4,
+      8.4,
+      0.0
+    ]
+  },
+  "weekly_etc_mm": 18.17,
+  "total_rain_14day_mm": 45.8,
+  "rain_cluster_detected": false,
+  "emergency_irrigation": false,
+  "total_irrigation_planned_mm": 0.0,
+  "schedule": [
+    {
+      "day": 1,
+      "date": "2026-03-27",
+      "irrigate": false,
+      "amount_mm": 0.0,
+      "rain_expected_mm": 0.0,
+      "reason": "2-week water need already satisfied by rain + scheduled irrigations."
+    },
+    {
+      "day": 2,
+      "date": "2026-03-28",
+      "irrigate": false,
+      "amount_mm": 0.0,
+      "rain_expected_mm": 0.0,
+      "reason": "2-week water need already satisfied by rain + scheduled irrigations."
+    },
+    {
+      "day": 3,
+      "date": "2026-03-29",
+      "irrigate": false,
+      "amount_mm": 0.0,
+      "rain_expected_mm": 0.4,
+      "reason": "2-week water need already satisfied by rain + scheduled irrigations."
+    },
+    {
+      "day": 4,
+      "date": "2026-03-30",
+      "irrigate": false,
+      "amount_mm": 0.0,
+      "rain_expected_mm": 13.9,
+      "reason": "Rain expected (13.9mm). Skipping to avoid overwatering."
+    },
+    {
+      "day": 5,
+      "date": "2026-03-31",
+      "irrigate": false,
+      "amount_mm": 0.0,
+      "rain_expected_mm": 0.6,
+      "reason": "2-week water need already satisfied by rain + scheduled irrigations."
+    },
+    {
+      "day": 6,
+      "date": "2026-04-01",
+      "irrigate": false,
+      "amount_mm": 0.0,
+      "rain_expected_mm": 0.3,
+      "reason": "2-week water need already satisfied by rain + scheduled irrigations."
+    },
+    {
+      "day": 7,
+      "date": "2026-04-02",
+      "irrigate": false,
+      "amount_mm": 0.0,
+      "rain_expected_mm": 0.6,
+      "reason": "2-week water need already satisfied by rain + scheduled irrigations."
+    },
+    {
+      "day": 8,
+      "date": "2026-04-03",
+      "irrigate": false,
+      "amount_mm": 0.0,
+      "rain_expected_mm": 4.5,
+      "reason": "2-week water need already satisfied by rain + scheduled irrigations."
+    },
+    {
+      "day": 9,
+      "date": "2026-04-04",
+      "irrigate": false,
+      "amount_mm": 0.0,
+      "rain_expected_mm": 0.0,
+      "reason": "2-week water need already satisfied by rain + scheduled irrigations."
+    },
+    {
+      "day": 10,
+      "date": "2026-04-05",
+      "irrigate": false,
+      "amount_mm": 0.0,
+      "rain_expected_mm": 0.9,
+      "reason": "2-week water need already satisfied by rain + scheduled irrigations."
+    },
+    {
+      "day": 11,
+      "date": "2026-04-06",
+      "irrigate": false,
+      "amount_mm": 0.0,
+      "rain_expected_mm": 4.8,
+      "reason": "2-week water need already satisfied by rain + scheduled irrigations."
+    },
+    {
+      "day": 12,
+      "date": "2026-04-07",
+      "irrigate": false,
+      "amount_mm": 0.0,
+      "rain_expected_mm": 11.4,
+      "reason": "Rain expected (11.4mm). Skipping to avoid overwatering."
+    },
+    {
+      "day": 13,
+      "date": "2026-04-08",
+      "irrigate": false,
+      "amount_mm": 0.0,
+      "rain_expected_mm": 8.4,
+      "reason": "Rain expected (8.4mm). Skipping to avoid overwatering."
+    },
+    {
+      "day": 14,
+      "date": "2026-04-09",
+      "irrigate": false,
+      "amount_mm": 0.0,
+      "rain_expected_mm": 0.0,
+      "reason": "2-week water need already satisfied by rain + scheduled irrigations."
+    }
+  ]
+}
